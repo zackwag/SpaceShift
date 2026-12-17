@@ -337,6 +337,7 @@ struct AppPickerView: View {
 
             // App list — click row to add
             List(runningApps) { app in
+                let existing = store.rules.first { $0.bundleID == app.bundleID }
                 Button {
                     addApp(app)
                 } label: {
@@ -352,6 +353,11 @@ struct AppPickerView: View {
                         Text(app.name)
                             .font(.callout)
                         Spacer()
+                        if let rule = existing {
+                            Text("Desktop \(rule.desktop)")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
