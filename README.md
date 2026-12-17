@@ -13,18 +13,6 @@ macOS 27 (Tahoe) broke every private API that tools like yabai used to move wind
 - Lives in the menu bar (no Dock icon)
 - Optional start-at-login via System Settings
 
-## Default rules
-
-| App | Desktop |
-| --- | ------- |
-| Slack | 2 |
-| Outlook | 3 |
-| Mail | 4 |
-| Music | 5 |
-| Podcasts | 6 |
-
-Rules are configurable in Settings.
-
 ## Building
 
 Requires Xcode 27+ and macOS 27+.

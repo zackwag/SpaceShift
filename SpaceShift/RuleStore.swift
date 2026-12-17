@@ -21,14 +21,6 @@ class RuleStore: ObservableObject {
     private func load() {
         guard let data = UserDefaults.standard.data(forKey: key),
               let decoded = try? JSONDecoder().decode([PlacementRule].self, from: data) else {
-            // Default rules
-            rules = [
-                PlacementRule(bundleID: "com.tinyspeck.slackmacgap", desktop: 2, name: "Slack"),
-                PlacementRule(bundleID: "com.microsoft.Outlook", desktop: 3, name: "Outlook"),
-                PlacementRule(bundleID: "com.apple.mail", desktop: 4, name: "Mail"),
-                PlacementRule(bundleID: "com.apple.Music", desktop: 5, name: "Music"),
-                PlacementRule(bundleID: "com.apple.podcasts", desktop: 6, name: "Podcasts"),
-            ]
             return
         }
         rules = decoded
