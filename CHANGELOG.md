@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0 (2026-12-17)
+
+
+### Features
+
+* add app icon and menu bar icon ([96ecf28](https://github.com/zackwag/SpaceShift/commit/96ecf2839e54bdba9cbf1ba732b41fffeb909007))
+* add release workflow ([#2](https://github.com/zackwag/SpaceShift/issues/2)) ([513dc5d](https://github.com/zackwag/SpaceShift/commit/513dc5d9e3fe4b17bf4dd02b03f63b42e87284de))
+* initial SpaceShift app ([e59f592](https://github.com/zackwag/SpaceShift/commit/e59f592b9adcb0e086b52401da6aa087f5a01d3c))
+* show existing desktop assignment in app picker ([#4](https://github.com/zackwag/SpaceShift/issues/4)) ([bc7365b](https://github.com/zackwag/SpaceShift/commit/bc7365b81faac488aa25f8ecf0ad63592f25617c))
+
+
+### Miscellaneous Chores
+
+* add repo template scaffolding ([61c247c](https://github.com/zackwag/SpaceShift/commit/61c247c4f4264eeb868620d0c9fb4369f9e30d58))
+* remove default placement rules ([#1](https://github.com/zackwag/SpaceShift/issues/1)) ([fcc08b3](https://github.com/zackwag/SpaceShift/commit/fcc08b3f496285d8886666898ce66b405dc1aebe))
