@@ -11,26 +11,57 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            HStack {
-                Text("SpaceShift")
-                    .font(.headline)
+            // Toolbar
+            HStack(spacing: 8) {
+                Button(action: openMissionControl) {
+                    Label("Add Desktop", systemImage: "plus.rectangle.on.rectangle")
+                }
+                .buttonStyle(.borderless)
+                .help("Opens Mission Control to add a desktop")
+
                 Spacer()
-                Button("Place Now") {
+
+                Toggle(isOn: $launchAtLogin) {
+                    Text("Login")
+                        .font(.caption)
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .help("Start SpaceShift when you log in")
+                .onChange(of: launchAtLogin) { _, on in
+                    do {
+                        if on {
+                            try SMAppService.mainApp.register()
+                        } else {
+                            try SMAppService.mainApp.unregister()
+                        }
+                    } catch {
+                        launchAtLogin = SMAppService.mainApp.status == .enabled
+                    }
+                }
+
+                Button(action: refreshDisplays) {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .buttonStyle(.borderless)
+                .help("Refresh desktop list")
+
+                Button {
                     store.placeAll { msg in print(msg) }
+                } label: {
+                    Text("Place Now")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
 
             Divider()
 
-            // Main content: displays → desktops → apps
+            // Displays and desktops
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 20) {
                     ForEach(displays) { display in
                         DisplaySection(
                             display: display,
@@ -42,50 +73,10 @@ struct SettingsView: View {
                         )
                     }
                 }
-                .padding(16)
+                .padding(14)
             }
-
-            Divider()
-
-            // Bottom bar
-            HStack {
-                Button(action: openMissionControl) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "plus.rectangle.on.rectangle")
-                        Text("Add Desktop")
-                    }
-                }
-                .buttonStyle(.borderless)
-                .help("Opens Mission Control — click + at the top of a display to add a desktop")
-
-                Spacer()
-
-                Toggle("Login", isOn: $launchAtLogin)
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .help("Start SpaceShift when you log in")
-                    .onChange(of: launchAtLogin) { _, on in
-                        do {
-                            if on {
-                                try SMAppService.mainApp.register()
-                            } else {
-                                try SMAppService.mainApp.unregister()
-                            }
-                        } catch {
-                            launchAtLogin = SMAppService.mainApp.status == .enabled
-                        }
-                    }
-
-                Button(action: { refreshDisplays() }) {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .buttonStyle(.borderless)
-                .help("Refresh desktop list")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
         }
-        .frame(width: 380, height: 700)
+        .frame(width: 400, height: 600)
         .onAppear { refreshDisplays() }
         .sheet(isPresented: $showingAppPicker) {
             AppPickerView(
@@ -106,17 +97,20 @@ struct SettingsView: View {
             "/System/Applications/Mission Control.app",
             "/Applications/Mission Control.app",
         ]
-        for path in paths {
-            if FileManager.default.fileExists(atPath: path) {
-                NSWorkspace.shared.openApplication(
-                    at: URL(fileURLWithPath: path),
-                    configuration: NSWorkspace.OpenConfiguration()
-                )
-                return
-            }
+        for path in paths where FileManager.default.fileExists(atPath: path) {
+            NSWorkspace.shared.openApplication(
+                at: URL(fileURLWithPath: path),
+                configuration: NSWorkspace.OpenConfiguration()
+            )
+            return
         }
-        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.exposelauncher") {
-            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        if let url = NSWorkspace.shared.urlForApplication(
+            withBundleIdentifier: "com.apple.exposelauncher"
+        ) {
+            NSWorkspace.shared.openApplication(
+                at: url,
+                configuration: NSWorkspace.OpenConfiguration()
+            )
         }
     }
 }
@@ -129,18 +123,22 @@ struct DisplaySection: View {
     let onAddApp: (Int) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: display.name.contains("Built-in") ? "laptopcomputer" : "display")
-                    .foregroundColor(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            // Display header
+            HStack(spacing: 6) {
+                Image(systemName: display.name.contains("Built-in")
+                    ? "laptopcomputer" : "display")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
                 Text(display.name)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Spacer()
-                Text("\(display.spaces.count) desktop\(display.spaces.count == 1 ? "" : "s")")
-                    .font(.caption)
-                    .foregroundColor(.secondary.opacity(0.6))
+                Text("\(display.spaces.count)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.tertiary)
             }
+            .padding(.bottom, 2)
 
             ForEach(display.spaces) { space in
                 DesktopCard(
@@ -165,70 +163,113 @@ struct DesktopCard: View {
     let onAddApp: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
+            // Desktop header
             HStack {
                 Text("Desktop \(space.globalIndex)")
-                    .font(.subheadline.weight(.medium))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button(action: onAddApp) {
-                    Image(systemName: "plus.circle")
-                        .foregroundColor(.accentColor)
+                    Image(systemName: "plus")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.borderless)
                 .help("Add app to this desktop")
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
 
             if rules.isEmpty {
                 Text("No apps assigned")
                     .font(.caption)
-                    .foregroundColor(.secondary.opacity(0.6))
-                    .padding(.leading, 4)
+                    .foregroundStyle(.quaternary)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 8)
             } else {
                 ForEach(rules) { rule in
-                    HStack(spacing: 8) {
-                        if let icon = appIcon(for: rule.bundleID) {
-                            Image(nsImage: icon)
-                                .resizable()
-                                .frame(width: 20, height: 20)
-                        } else {
-                            Image(systemName: "app")
-                                .frame(width: 20, height: 20)
-                        }
-
-                        Text(rule.name)
-                            .font(.body)
-                            .lineLimit(1)
-
-                        Spacer()
-
-                        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: rule.bundleID).isEmpty
-                        Circle()
-                            .fill(running ? Color.green : Color.gray.opacity(0.3))
-                            .frame(width: 6, height: 6)
-                            .help(running ? "Running" : "Not running")
-
-                        Button(action: { onRemoveRule(rule) }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary.opacity(0.5))
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                    .padding(.leading, 4)
+                    AppRow(rule: rule, onRemove: { onRemoveRule(rule) })
                 }
+                .padding(.bottom, 4)
             }
         }
-        .padding(10)
         .background(Color(nsColor: .controlBackgroundColor))
-        .cornerRadius(8)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+// MARK: - App Row
+
+struct AppRow: View {
+    let rule: PlacementRule
+    let onRemove: () -> Void
+    @State private var showConfirm = false
+
+    private var isRunning: Bool {
+        NSRunningApplication
+            .runningApplications(withBundleIdentifier: rule.bundleID)
+            .isEmpty == false
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let icon = appIcon(for: rule.bundleID) {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 18, height: 18)
+            } else {
+                Image(systemName: "app")
+                    .frame(width: 18, height: 18)
+            }
+
+            Text(rule.name)
+                .font(.callout)
+                .lineLimit(1)
+
+            Spacer()
+
+            Circle()
+                .fill(isRunning ? Color.green : Color.gray.opacity(0.2))
+                .frame(width: 5, height: 5)
+                .help(isRunning ? "Running" : "Not running")
+
+            Button {
+                showConfirm = true
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+            .buttonStyle(.borderless)
+            .confirmationDialog(
+                "Remove \(rule.name)?",
+                isPresented: $showConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Remove", role: .destructive, action: onRemove)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 3)
     }
 
     private func appIcon(for bundleID: String) -> NSImage? {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return nil }
+        guard let url = NSWorkspace.shared.urlForApplication(
+            withBundleIdentifier: bundleID
+        ) else { return nil }
         return NSWorkspace.shared.icon(forFile: url.path)
     }
 }
 
 // MARK: - App Picker
+
+private struct PickerApp: Identifiable {
+    let name: String
+    let bundleID: String
+    let icon: NSImage?
+    var id: String { bundleID }
+}
 
 struct AppPickerView: View {
     @ObservedObject var store: RuleStore
@@ -242,63 +283,147 @@ struct AppPickerView: View {
         displays.flatMap(\.spaces)
     }
 
-    private var runningApps: [(name: String, bundleID: String, icon: NSImage?)] {
-        let apps = NSWorkspace.shared.runningApplications
+    private var selectedSpace: SpaceInfo? {
+        allSpaces.first { $0.globalIndex == desktop }
+    }
+
+    private var runningApps: [PickerApp] {
+        let apps: [PickerApp] = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular }
-            .compactMap { app -> (name: String, bundleID: String, icon: NSImage?)? in
+            .compactMap { app in
                 guard let bid = app.bundleIdentifier,
-                      let name = app.localizedName,
-                      !store.rules.contains(where: { $0.bundleID == bid }) else { return nil }
-                return (name: name, bundleID: bid, icon: app.icon)
+                      let name = app.localizedName
+                else { return nil }
+                return PickerApp(name: name, bundleID: bid, icon: app.icon)
             }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            .sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
 
         if searchText.isEmpty { return apps }
-        return apps.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+        return apps.filter {
+            $0.name.localizedCaseInsensitiveContains(searchText)
+        }
     }
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text("Add App")
-                .font(.headline)
-
-            TextField("Search apps...", text: $searchText)
-                .textFieldStyle(.roundedBorder)
-
-            Picker("Desktop", selection: $desktop) {
-                ForEach(allSpaces) { space in
-                    Text("Desktop \(space.globalIndex) — \(space.displayName)").tag(space.globalIndex)
+        VStack(spacing: 0) {
+            // Header: desktop picker
+            HStack {
+                Text("Add to")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Picker(selection: $desktop) {
+                    ForEach(allSpaces) { space in
+                        Text("Desktop \(space.globalIndex) — \(space.displayName)")
+                            .tag(space.globalIndex)
+                    }
+                } label: {
+                    EmptyView()
                 }
+                .labelsHidden()
             }
+            .padding(.horizontal, 14)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
 
-            List(runningApps, id: \.bundleID) { app in
-                HStack {
-                    if let icon = app.icon {
-                        Image(nsImage: icon)
-                            .resizable()
-                            .frame(width: 20, height: 20)
+            // Search
+            TextField("Search...", text: $searchText)
+                .textFieldStyle(.roundedBorder)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 8)
+
+            Divider()
+
+            // App list — click row to add
+            List(runningApps) { app in
+                Button {
+                    addApp(app)
+                } label: {
+                    HStack(spacing: 10) {
+                        if let icon = app.icon {
+                            Image(nsImage: icon)
+                                .resizable()
+                                .frame(width: 22, height: 22)
+                        } else {
+                            Image(systemName: "app")
+                                .frame(width: 22, height: 22)
+                        }
+                        Text(app.name)
+                            .font(.callout)
+                        Spacer()
                     }
-                    Text(app.name)
-                    Spacer()
-                    Button("Add") {
-                        store.rules.append(PlacementRule(
-                            bundleID: app.bundleID,
-                            desktop: desktop,
-                            name: app.name
-                        ))
-                        isPresented = false
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
             .listStyle(.plain)
-            .frame(minHeight: 200)
 
-            Button("Cancel") { isPresented = false }
-                .keyboardShortcut(.cancelAction)
+            Divider()
+
+            // Footer
+            HStack {
+                Button("Browse...") { browseForApp() }
+                    .buttonStyle(.borderless)
+                Spacer()
+                Button("Cancel") { isPresented = false }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
         }
-        .padding()
-        .frame(width: 360, height: 420)
+        .frame(width: 340, height: 420)
+    }
+
+    private func addApp(_ app: PickerApp) {
+        if let idx = store.rules.firstIndex(where: { $0.bundleID == app.bundleID }) {
+            store.rules[idx].desktop = desktop
+        } else {
+            store.rules.append(PlacementRule(
+                bundleID: app.bundleID,
+                desktop: desktop,
+                name: app.name
+            ))
+        }
+        isPresented = false
+    }
+
+    private func browseForApp() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose an Application"
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        // Try Bundle first, fall back to reading Info.plist directly
+        let bid: String
+        if let bundle = Bundle(url: url),
+           let identifier = bundle.bundleIdentifier {
+            bid = identifier
+        } else {
+            let plistURL = url
+                .appendingPathComponent("Contents/Info.plist")
+            guard let plist = NSDictionary(contentsOf: plistURL),
+                  let identifier = plist["CFBundleIdentifier"] as? String
+            else { return }
+            bid = identifier
+        }
+
+        let name = FileManager.default.displayName(atPath: url.path)
+            .replacingOccurrences(of: ".app", with: "")
+
+        if let idx = store.rules.firstIndex(where: { $0.bundleID == bid }) {
+            store.rules[idx].desktop = desktop
+        } else {
+            store.rules.append(PlacementRule(
+                bundleID: bid,
+                desktop: desktop,
+                name: name
+            ))
+        }
+        isPresented = false
     }
 }

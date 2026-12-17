@@ -11,8 +11,8 @@ struct SpaceShiftApp: App {
             }
             .keyboardShortcut("p")
             Divider()
-            SettingsLink {
-                Text("Settings...")
+            Button("Settings...") {
+                appDelegate.openSettings()
             }
             .keyboardShortcut(",")
             Divider()
@@ -20,10 +20,6 @@ struct SpaceShiftApp: App {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")
-        }
-
-        Settings {
-            SettingsView(store: RuleStore.shared)
         }
     }
 }
