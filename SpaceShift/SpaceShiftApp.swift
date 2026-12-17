@@ -5,7 +5,7 @@ struct SpaceShiftApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("SpaceShift", systemImage: "square.grid.3x3.topleft.filled") {
+        MenuBarExtra("SpaceShift", image: "MenuBarIcon") {
             Button("Place Windows") {
                 RuleStore.shared.placeAll { msg in print(msg) }
             }
