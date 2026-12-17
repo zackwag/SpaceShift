@@ -1,0 +1,29 @@
+name: SpaceShift
+options:
+  bundleIdPrefix: com.zackwag
+  deploymentTarget:
+    macOS: "27.0"
+  xcodeVersion: "27.3"
+  minimumXcodeGenVersion: "2.40"
+
+targets:
+  SpaceShift:
+    type: application
+    platform: macOS
+    sources:
+      - SpaceShift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zackwag.SpaceShift
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_LSUIElement: true
+        INFOPLIST_KEY_CFBundleDisplayName: SpaceShift
+        CODE_SIGN_ENTITLEMENTS: SpaceShift/SpaceShift.entitlements
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.9"
+        OTHER_LDFLAGS:
+          - "-Xlinker"
+          - "-rpath"
+          - "-Xlinker"
+          - "/System/Library/PrivateFrameworks"
