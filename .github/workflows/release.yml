@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build
+        run: |
+          xcodebuild archive \
+            -project SpaceShift.xcodeproj \
+            -scheme SpaceShift \
+            -configuration Release \
+            -archivePath $RUNNER_TEMP/SpaceShift.xcarchive \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export app
+        run: |
+          mkdir -p $RUNNER_TEMP/export
+          cp -R $RUNNER_TEMP/SpaceShift.xcarchive/Products/Applications/SpaceShift.app $RUNNER_TEMP/export/
+          cd $RUNNER_TEMP/export
+          codesign --force --deep --sign - SpaceShift.app
+          ditto -c -k --keepParent SpaceShift.app SpaceShift.zip
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4 5; do
+            if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+              break
+            fi
+            echo "Release for ${{ github.ref_name }} not found yet, retrying..."
+            sleep 5
+          done
+          gh release upload "${{ github.ref_name }}" "${{ runner.temp }}/export/SpaceShift.zip" --clobber
+
+      - name: Update Homebrew tap
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          SHA=$(shasum -a 256 $RUNNER_TEMP/export/SpaceShift.zip | awk '{print $1}')
+          BRANCH="update-spaceshift-${VERSION}"
+
+          git clone https://x-access-token:${TAP_TOKEN}@github.com/zackwag/homebrew-tap.git /tmp/tap
+          cd /tmp/tap
+          git checkout -b "$BRANCH"
+
+          cat > Casks/spaceshift.rb << EOF
+          cask "spaceshift" do
+            version "${VERSION}"
+            sha256 "${SHA}"
+
+            url "https://github.com/zackwag/SpaceShift/releases/download/v${VERSION}/SpaceShift.zip"
+            name "SpaceShift"
+            desc "Menu bar app that assigns macOS apps to Spaces"
+            homepage "https://github.com/zackwag/SpaceShift"
+
+            depends_on macos: ">= :sequoia"
+
+            app "SpaceShift.app"
+
+            zap trash: "~/Library/Preferences/com.zackwag.SpaceShift.plist"
+          end
+          EOF
+          sed -i '' 's/^          //' Casks/spaceshift.rb
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Casks/spaceshift.rb
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(spaceshift): update to ${VERSION}"
+          git push origin "$BRANCH"
+
+          export GH_TOKEN="$TAP_TOKEN"
+          gh pr create --repo zackwag/homebrew-tap --base main --head "$BRANCH" \
+            --title "chore(spaceshift): update to ${VERSION}" \
+            --body "Automated update from a SpaceShift release."
+
+          pr_number=$(gh pr list --repo zackwag/homebrew-tap --head "$BRANCH" --json number -q '.[0].number')
+          sleep 20
+          for i in $(seq 1 40); do
+            total=$(gh pr view "$pr_number" --repo zackwag/homebrew-tap --json statusCheckRollup -q '.statusCheckRollup | length')
+            pending=$(gh pr view "$pr_number" --repo zackwag/homebrew-tap --json statusCheckRollup -q '[.statusCheckRollup[] | select(.status!="COMPLETED")] | length')
+            if [ "$total" != "0" ] && [ "$pending" = "0" ]; then break; fi
+            sleep 15
+          done
+
+          bad=$(gh pr view "$pr_number" --repo zackwag/homebrew-tap --json statusCheckRollup -q '[.statusCheckRollup[] | select((.conclusion // "") | IN("SUCCESS","NEUTRAL","SKIPPED") | not)] | length')
+          if [ "$bad" != "0" ]; then
+            echo "::error::$bad check(s) did not succeed; leaving PR #$pr_number open for review."
+            exit 1
+          fi
+
+          gh pr merge "$pr_number" --repo zackwag/homebrew-tap --squash --delete-branch

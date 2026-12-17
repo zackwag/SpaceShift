@@ -2,7 +2,7 @@ name: SpaceShift
 options:
   bundleIdPrefix: com.zackwag
   deploymentTarget:
-    macOS: "27.0"
+    macOS: "15.0"
   xcodeVersion: "27.3"
   minimumXcodeGenVersion: "2.40"
 
