@@ -9,3 +9,4 @@ disabled_rules:
   - trailing_comma
   - force_cast
   - identifier_name
+  - file_length
