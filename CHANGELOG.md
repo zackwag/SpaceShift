@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/zackwag/SpaceShift/compare/v0.1.0...v0.1.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* use correct Homebrew cask depends_on syntax ([#5](https://github.com/zackwag/SpaceShift/issues/5)) ([bb93f89](https://github.com/zackwag/SpaceShift/commit/bb93f89e96ed951fc12bbd9179b7ff0480ae6be1))
+
 ## 0.1.0 (2026-12-17)
 
 
