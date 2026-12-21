@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/zackwag/SpaceShift/compare/v0.1.2...v0.1.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* stamp release version into the app and satisfy cask lint ([#11](https://github.com/zackwag/SpaceShift/issues/11)) ([80be807](https://github.com/zackwag/SpaceShift/commit/80be807fd15b0ea7b443b710c43cd2afeeb210f9))
+
 ## [0.1.2](https://github.com/zackwag/SpaceShift/compare/v0.1.1...v0.1.2) (2026-12-21)
 
 
