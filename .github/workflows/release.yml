@@ -47,6 +47,7 @@ jobs:
             -scheme SpaceShift \
             -configuration Release \
             -archivePath $RUNNER_TEMP/SpaceShift.xcarchive \
+            MARKETING_VERSION="${GITHUB_REF_NAME#v}" \
             CODE_SIGN_IDENTITY="Developer ID Application" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGN_STYLE=Manual \
@@ -138,6 +139,8 @@ jobs:
             name "SpaceShift"
             desc "Menu bar app that assigns apps to Spaces"
             homepage "https://github.com/zackwag/SpaceShift"
+
+            depends_on :macos
 
             app "SpaceShift.app"
 
