@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/zackwag/SpaceShift/compare/v0.1.1...v0.1.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* match settings window size to content frame ([#9](https://github.com/zackwag/SpaceShift/issues/9)) ([efde302](https://github.com/zackwag/SpaceShift/commit/efde302bb9fe2a76b0a83c4a127ee4cf361c9309))
+
 ## [0.1.1](https://github.com/zackwag/SpaceShift/compare/v0.1.0...v0.1.1) (2026-12-18)
 
 
