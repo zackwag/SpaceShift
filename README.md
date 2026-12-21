@@ -2,7 +2,7 @@
 
 Menu bar app for macOS 27+ that assigns apps to specific Spaces (virtual desktops).
 
-macOS 27 (Tahoe) broke every private API that tools like yabai used to move windows between Spaces. SpaceShift uses `SLSProcessAssignToSpace` — the one SkyLight API that still works with SIP enabled — to place apps where they belong.
+macOS 27 (Tahoe) broke every private API that other tools used to move windows between Spaces. SpaceShift uses `SLSProcessAssignToSpace` — the one SkyLight API that still works with SIP enabled — to place apps where they belong.
 
 ## What it does
 
