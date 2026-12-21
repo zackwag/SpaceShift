@@ -13,6 +13,20 @@ macOS 27 (Tahoe) broke every private API that tools like yabai used to move wind
 - Lives in the menu bar (no Dock icon)
 - Optional start-at-login via System Settings
 
+## Install
+
+### Homebrew
+
+```sh
+brew install zackwag/tap/spaceshift
+```
+
+### Manual
+
+Download the latest release from the [Releases page](https://github.com/zackwag/SpaceShift/releases/latest). Unzip and drag `SpaceShift.app` to your Applications folder.
+
+The app is signed and notarized, so there are no Gatekeeper warnings.
+
 ## Building
 
 Requires Xcode 27+ and macOS 27+.
