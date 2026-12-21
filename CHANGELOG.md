@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/zackwag/SpaceShift/compare/v0.1.3...v0.1.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* typo in README.md description ([#14](https://github.com/zackwag/SpaceShift/issues/14)) ([7c967dc](https://github.com/zackwag/SpaceShift/commit/7c967dc1726ffe72d4ad09d0fd7366054dc21af6))
+
 ## [0.1.3](https://github.com/zackwag/SpaceShift/compare/v0.1.2...v0.1.3) (2026-12-21)
 
 
